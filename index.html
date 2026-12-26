@@ -2,124 +2,621 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arkham Asylum: A Serious House on Serious Earth</title>
+<meta name="description" content="Arkham doesn't remember people. It remembers how to replace them. An essay on identity attractors, target morphology, and constraint dynamics in Grant Morrison and Dave McKean's Arkham Asylum.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Arkham Asylum: A Serious House on Serious Earth">
+<meta property="og:description" content="Arkham doesn't remember people. It remembers how to replace them. An essay on identity attractors and constraint dynamics in Arkham Asylum.">
+<meta property="og:url" content="https://meraryr.github.io/arkham-identity-attractors/">
+<meta property="og:image" content="https://meraryr.github.io/arkham-identity-attractors/assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arkham Asylum: A Serious House on Serious Earth">
+<meta name="twitter:description" content="Arkham doesn't remember people. It remembers how to replace them. An essay on identity attractors in Arkham Asylum.">
+<meta name="twitter:image" content="https://meraryr.github.io/arkham-identity-attractors/assets/og-cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Spectral+SC:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0b0710; --bg-glow:#1c1030; --ink:#e9e3d8; --muted:#a89cc0;
-    --red:#ff5964; --red-soft:#ff7880; --red-deep:#8f0f18; --purple:#9c6cff;
-    --rule:#2a1d3f;
+  :root {
+    --bg: #0b0710;
+    --bg-glow: #1c1030;
+    --ink: #e9e3d8;
+    --muted: #a89cc0;
+    --red: #ff5964;
+    --red-soft: #ff7880;
+    --red-deep: #8f0f18;
+    --purple: #9c6cff;
+    --rule: #2a1d3f;
+
+    /* Live optical state driven by scroll exposure n */
+    --plate-blur: 6px;
+    --plate-scale: 1.02;
+    --plate-y: 0px;
+    --wall-op: 0.72;
+    --face-op: 0;
+    --fig-op: 0;
+    --ap-x: 50%;
+    --ap-y: 36%;
+    --ap-inner: 0.36;
+    --ap-mid: 0.76;
+    --ap-outer: 0.94;
+    --ap-radius: 62%;
+    --crimson-wash: 0.08;
+    --violet-wash: 0.16;
+    --spine-op: 0.62;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Spectral', 'Iowan Old Style', Georgia, serif;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.78;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* =========================================================
+     FIXED FULL-BLEED TRANSLUCENT OPTICAL STAGE (NEVER BLOCKS)
+     ========================================================= */
+  .stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--bg);
+  }
+
+  .plate-stack {
+    position: absolute;
+    inset: -3%;
+    width: 106%;
+    height: 106%;
+    transform: translate3d(0, var(--plate-y), 0) scale(var(--plate-scale));
+    filter: blur(var(--plate-blur));
+    will-change: transform, filter;
+    transform-origin: 50% 50%;
+  }
+
+  .plate {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    user-select: none;
+    -webkit-user-drag: none;
+    will-change: opacity;
+  }
+
+  @media (min-width: 900px) {
+    .plate-stack {
+      left: 50%;
+      width: min(100vw, 880px);
+      transform: translate3d(-50%, var(--plate-y), 0) scale(var(--plate-scale));
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    }
+  }
+
+  #plate-wall {
+    opacity: var(--wall-op);
+  }
+
+  #plate-joker {
+    opacity: var(--face-op);
+  }
+
+  #plate-all {
+    opacity: var(--fig-op);
+  }
+
+  /* Subtle atmospheric violet/crimson field washes */
+  .field-wash {
+    position: absolute;
+    inset: 0;
     background:
-      radial-gradient(1200px 700px at 50% -10%, var(--bg-glow), transparent 60%),
-      radial-gradient(900px 900px at 100% 20%, #2a0e1a55, transparent 55%),
-      var(--bg);
-    color:var(--ink);
-    font-family:'Spectral',Georgia,serif;
-    font-weight:400; font-size:19px; line-height:1.75;
-    -webkit-font-smoothing:antialiased;
+      radial-gradient(75% 60% at 50% var(--ap-y), rgba(156, 108, 255, var(--violet-wash)), transparent 72%),
+      radial-gradient(68% 54% at 50% 40%, rgba(255, 89, 100, var(--crimson-wash)), transparent 70%);
+    mix-blend-mode: screen;
   }
-  .page{max-width:720px; margin:0 auto; padding:64px 26px 96px}
-  h1{
-    font-weight:700; font-size:clamp(30px,6.5vw,46px); line-height:1.12;
-    letter-spacing:.2px; margin:0 0 18px; color:#fff;
-    text-shadow:0 0 34px #e11d2a22;
+
+  /* Continuous translucent dark frosted glass + subtle optical glass sheen */
+  .glass-aperture {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        128deg,
+        rgba(233, 227, 216, 0.048) 0%,
+        rgba(233, 227, 216, 0.0) 30%,
+        rgba(156, 108, 255, 0.036) 54%,
+        rgba(11, 7, 16, 0.0) 76%,
+        rgba(255, 89, 100, 0.032) 100%
+      ),
+      radial-gradient(
+        ellipse 88% 76% at var(--ap-x) var(--ap-y),
+        rgba(11, 7, 16, var(--ap-inner)) 0%,
+        rgba(11, 7, 16, var(--ap-mid)) var(--ap-radius),
+        rgba(11, 7, 16, var(--ap-outer)) 100%
+      );
   }
-  .sub{color:var(--muted); font-style:italic; font-weight:300; font-size:17px; margin:0 0 34px}
-  /* ---- hero equation ---- */
-  .hero{
-    border:1px solid var(--rule); border-left:3px solid var(--red);
-    background:linear-gradient(180deg,#160b22aa,#0d0715aa);
-    border-radius:8px; padding:26px 24px; margin:8px 0 40px;
+
+  /* Subtle 2D optical etching & drifting mist (no WebGL2) */
+  #field-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
   }
-  .eq{
-    text-align:center; font-size:clamp(24px,5.5vw,34px); font-style:italic;
-    color:var(--red); text-shadow:0 0 22px #e11d2a4d; letter-spacing:.5px;
-    margin:6px 0 18px; font-weight:400;
+
+  /* Lightweight tactile film grain (data URI, iOS safe) */
+  .film-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.045;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
   }
-  .eq .op{color:var(--ink); font-style:normal}
-  .eq .gap{display:inline-block; width:2.2em}
-  .eq sup,.eq sub{font-size:.6em}
-  .var{font-style:italic; color:var(--red)}
-  .defs{color:var(--muted); font-size:15px; line-height:1.7; text-align:center; margin:0 0 22px}
-  .defs .var{color:var(--red-soft)}
-  .lines{margin:0; padding:0; list-style:none}
-  .lines li{margin:0 0 8px; color:var(--ink)}
-  .lines .arrow{color:var(--red); font-style:normal; padding:0 .25em}
-  .lines em{color:var(--red-soft); font-style:italic}
-  .kill{margin:20px 0 4px; font-weight:700; font-size:20px; color:#fff}
-  .kill-sub{margin:0; font-style:italic; color:var(--red-soft)}
-  hr.div{border:none; border-top:1px solid var(--rule); margin:44px 0}
-  /* ---- essay ---- */
-  .lead p{color:var(--muted); font-style:italic; margin:2px 0}
-  .lead .turn{color:var(--ink); font-style:normal}
-  h2{
-    font-family:'Spectral SC','Spectral',serif; font-weight:600;
-    color:var(--red); font-size:22px; letter-spacing:1px; text-transform:uppercase;
-    margin:52px 0 4px; text-shadow:0 0 18px #e11d2a2e;
+
+  /* =========================================================
+     WHISPER-QUIET MATHEMATICAL FOLIO (ZERO CLUTTER / NO HUD)
+     ========================================================= */
+  .folio {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    z-index: 30;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(11, 7, 16, 0.42);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(168, 156, 192, 0.14);
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    transition: border-color 0.6s ease, background-color 0.6s ease;
   }
-  h2 .note{display:block; text-transform:none; letter-spacing:0; font-family:'Spectral',serif;
-    font-style:italic; font-weight:300; font-size:15px; color:var(--muted); margin-top:2px}
-  p{margin:16px 0}
-  strong{color:#fff; font-weight:600}
-  em{color:#efe9de}
-  ul{margin:16px 0; padding-left:0; list-style:none}
-  li.item{position:relative; padding-left:22px; margin:14px 0}
-  li.item::before{content:"—"; position:absolute; left:0; color:var(--red); font-weight:700}
-  .joker{color:var(--red-soft); font-style:italic; font-weight:600;
-    text-shadow:0 0 14px #ff3b4640; transform:skewX(-6deg); display:inline-block}
-  blockquote{margin:20px 0; padding-left:18px; border-left:2px solid var(--red-deep); color:var(--muted); font-style:italic}
-  .pull{
-    border:none; text-align:center; font-size:clamp(20px,4.4vw,26px); line-height:1.5;
-    color:var(--red-soft); font-style:italic; font-weight:400;
-    margin:40px auto; max-width:600px; text-shadow:0 0 26px #e11d2a3a; padding:0;
+
+  .folio-math {
+    font-style: italic;
+    color: var(--red-soft);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    transition: color 0.6s ease;
   }
-  .closer{margin:34px 0 0; font-size:20px}
-  .closer strong{color:var(--red-soft)}
-  /* ---- signoff ---- */
-  .signoff{
-    margin:66px 0 0; text-align:center; padding-top:30px; border-top:1px solid var(--rule);
+
+  .folio-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 8px rgba(255, 89, 100, 0.7);
+    transition: background-color 0.6s ease, box-shadow 0.6s ease, transform 0.6s ease;
   }
-  .sig{
-    font-family:'Spectral SC','Spectral',serif; font-weight:600;
-    color:var(--red-soft); font-size:22px; letter-spacing:2px;
-    text-shadow:0 0 20px #e11d2a33;
+
+  .folio-label {
+    font-family: 'Spectral SC', 'Spectral', serif;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: lowercase;
+    opacity: 0.84;
   }
-  a{color:var(--purple)}
-  ::selection{background:var(--red); color:#fff}
-  /* ---- editorial rhythm ---- */
-  .byline{margin:0 0 42px; color:var(--muted); font-size:15px; letter-spacing:1.2px}
-  .lead{margin-bottom:34px}
-  .pause{margin-top:42px}
-  h2{margin-top:64px; margin-bottom:20px}
-  h2 .note{font-size:16px; font-weight:400}
-  .turning-point{
-    display:block; max-width:570px; margin:38px auto;
-    padding:24px 10px; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
-    font-size:clamp(24px,4.8vw,30px); line-height:1.45;
-    text-align:center; color:var(--red-soft); font-weight:600;
+
+  .folio[data-state="break"] {
+    border-color: rgba(156, 108, 255, 0.34);
+    background: rgba(18, 12, 32, 0.48);
   }
-  @media(max-width:540px){
-    .page{padding-top:40px}
-    .byline{margin-bottom:32px}
-    .hero{padding:24px 18px}
-    .eq .gap{width:.9em}
-    .pause{margin-top:34px}
-    h2{margin-top:48px}
-    .turning-point{margin:30px 0; padding:22px 0}
+  .folio[data-state="break"] .folio-math {
+    color: #d8cbff;
+  }
+  .folio[data-state="break"] .folio-dot {
+    background: var(--purple);
+    box-shadow: 0 0 10px rgba(156, 108, 255, 0.8);
+    transform: scale(1.25);
+  }
+
+  .folio[data-state="locked"] {
+    border-color: rgba(255, 89, 100, 0.34);
+  }
+  .folio[data-state="locked"] .folio-math {
+    color: var(--red);
+  }
+
+  /* Hairline convergence thread on far right edge */
+  .rail {
+    position: fixed;
+    top: 64px;
+    bottom: 40px;
+    right: 10px;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(168, 156, 192, 0.06), rgba(168, 156, 192, 0.16), rgba(255, 89, 100, 0.24));
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  .rail-node {
+    position: absolute;
+    left: 50%;
+    top: 0%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--red-soft);
+    box-shadow: 0 0 10px rgba(255, 89, 100, 0.75);
+    transform: translate(-50%, -50%);
+    transition: background-color 0.5s ease, box-shadow 0.5s ease;
+  }
+
+  .rail-fixed {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 89, 100, 0.45);
+    transform: translate(-50%, 50%);
+  }
+
+  /* =========================================================
+     FOREGROUND EDITORIAL CONTENT (UNOBSTRUCTED & TRANSLUCENT)
+     ========================================================= */
+  .page {
+    position: relative;
+    z-index: 10;
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 0 26px 0;
+  }
+
+  /* Feathered edge-less reading spine so text stays effortlessly crisp
+     while the translucent surreal scene breathes all around and through it */
+  .reading-spine {
+    position: relative;
+    padding: 18px 28px 28px;
+    margin: 0 -28px;
+    background: linear-gradient(
+      90deg,
+      rgba(11, 7, 16, 0) 0%,
+      rgba(11, 7, 16, calc(var(--spine-op) * 0.82)) 12%,
+      rgba(11, 7, 16, var(--spine-op)) 50%,
+      rgba(11, 7, 16, calc(var(--spine-op) * 0.82)) 88%,
+      rgba(11, 7, 16, 0) 100%
+    );
+  }
+
+  /* Cinematic full-height opening over frosted facade */
+  .opening {
+    min-height: 86svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 88px 0 36px;
+  }
+
+  h1 {
+    font-weight: 700;
+    font-size: clamp(32px, 7.2vw, 52px);
+    line-height: 1.09;
+    letter-spacing: -0.01em;
+    margin: 0 0 16px;
+    color: #fff;
+    text-shadow: 0 2px 32px rgba(11, 7, 16, 0.92), 0 0 36px rgba(225, 29, 42, 0.20);
+  }
+
+  .byline {
+    margin: 0 0 40px;
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 1.6px;
+    text-shadow: 0 1px 12px rgba(11, 7, 16, 0.95);
+  }
+
+  /* Smoked translucent glass hero equation */
+  .hero {
+    border: 1px solid rgba(156, 108, 255, 0.18);
+    border-left: 2.5px solid var(--red);
+    background: linear-gradient(180deg, rgba(20, 11, 32, 0.50), rgba(11, 7, 16, 0.58));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 10px;
+    padding: 28px 26px;
+    margin: 0 0 24px;
+    box-shadow: 0 24px 60px rgba(4, 2, 8, 0.42);
+  }
+
+  .eq {
+    text-align: center;
+    font-size: clamp(24px, 5.5vw, 35px);
+    font-style: italic;
+    color: var(--red);
+    text-shadow: 0 0 24px rgba(225, 29, 42, 0.36);
+    letter-spacing: 0.5px;
+    margin: 4px 0 18px;
+    font-weight: 400;
+  }
+  .eq .op { color: var(--ink); font-style: normal; }
+  .eq .gap { display: inline-block; width: 2.1em; }
+  .eq sup, .eq sub { font-size: 0.6em; }
+  .var { font-style: italic; color: var(--red); }
+
+  .defs {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    text-align: center;
+    margin: 0 0 22px;
+  }
+  .defs .var { color: var(--red-soft); }
+
+  .lines { margin: 0; padding: 0; list-style: none; }
+  .lines li { margin: 0 0 8px; color: var(--ink); }
+  .lines .arrow { color: var(--red); font-style: normal; padding: 0 0.25em; }
+  .lines em { color: var(--red-soft); font-style: italic; }
+
+  .kill {
+    margin: 20px 0 4px;
+    font-weight: 700;
+    font-size: 20px;
+    color: #fff;
+  }
+  .kill-sub {
+    margin: 0;
+    font-style: italic;
+    color: var(--red-soft);
+  }
+
+  .scroll-cue {
+    margin-top: 26px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    font-style: italic;
+    letter-spacing: 0.08em;
+    opacity: 0.72;
+  }
+  .scroll-cue::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--red), transparent);
+  }
+
+  hr.div {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(168, 156, 192, 0.22), transparent);
+    margin: 34px 0 44px;
+  }
+
+  /* Essay typography (exact palette & cadence, boosted contrast over glass) */
+  .lead { margin-bottom: 36px; }
+  .lead p { color: var(--muted); font-style: italic; margin: 3px 0; }
+  .lead .turn { color: var(--ink); font-style: normal; }
+
+  p, li.item, blockquote {
+    text-shadow: 0 1px 14px rgba(8, 4, 14, 0.88);
+  }
+
+  p { margin: 18px 0; }
+  .pause { margin-top: 46px; }
+  strong { color: #fff; font-weight: 600; }
+  em { color: #f2ece2; }
+
+  ul { margin: 18px 0; padding-left: 0; list-style: none; }
+  li.item { position: relative; padding-left: 22px; margin: 15px 0; }
+  li.item::before {
+    content: "\2014";
+    position: absolute;
+    left: 0;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .joker {
+    color: var(--red-soft);
+    font-style: italic;
+    font-weight: 600;
+    text-shadow: 0 0 16px rgba(255, 59, 70, 0.45), 0 1px 10px rgba(8, 4, 14, 0.9);
+    transform: skewX(-6deg);
+    display: inline-block;
+  }
+
+  /* Breathing moment around the essay's central turning point */
+  .turning-point {
+    display: block;
+    max-width: 580px;
+    margin: 56px auto;
+    padding: 34px 14px;
+    border-top: 1px solid rgba(255, 89, 100, 0.24);
+    border-bottom: 1px solid rgba(255, 89, 100, 0.24);
+    font-size: clamp(24px, 5vw, 32px);
+    line-height: 1.4;
+    text-align: center;
+    color: var(--red-soft);
+    font-weight: 600;
+    text-shadow: 0 2px 26px rgba(8, 4, 14, 0.95), 0 0 28px rgba(255, 89, 100, 0.25);
+  }
+
+  /* Subtle cool-violet hairline accent for Harvey's unauthorized break */
+  .break-zone {
+    position: relative;
+    margin: 54px -14px;
+    padding: 28px 18px;
+    border-left: 1px solid rgba(156, 108, 255, 0.34);
+    background: linear-gradient(90deg, rgba(156, 108, 255, 0.055), transparent 72%);
+    border-radius: 0 8px 8px 0;
+  }
+  .break-zone > p:first-child { margin-top: 0; }
+  .break-zone > p:last-child { margin-bottom: 0; }
+
+  blockquote {
+    margin: 22px 0;
+    padding-left: 18px;
+    border-left: 2px solid var(--red-deep);
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .pull {
+    border: none;
+    text-align: center;
+    font-size: clamp(21px, 4.6vw, 28px);
+    line-height: 1.5;
+    color: var(--red-soft);
+    font-style: italic;
+    font-weight: 400;
+    margin: 64px auto 48px;
+    max-width: 600px;
+    text-shadow: 0 2px 28px rgba(8, 4, 14, 0.96), 0 0 26px rgba(225, 29, 42, 0.32);
+    padding: 0;
+  }
+
+  .closer {
+    margin: 34px 0 0;
+    font-size: 20px;
+  }
+  .closer strong { color: var(--red-soft); }
+
+  .signoff {
+    margin: 64px 0 0;
+    text-align: center;
+    padding-top: 30px;
+    border-top: 1px solid rgba(168, 156, 192, 0.16);
+  }
+  .sig {
+    font-family: 'Spectral SC', 'Spectral', serif;
+    font-weight: 600;
+    color: var(--red-soft);
+    font-size: 22px;
+    letter-spacing: 2.2px;
+    text-shadow: 0 0 22px rgba(225, 29, 42, 0.35), 0 2px 14px rgba(8, 4, 14, 0.95);
+  }
+
+  /* Quiet full-bleed coda where the frosted glass clears and the fixed point holds still */
+  .coda-window {
+    min-height: 58svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: max(46px, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  .coda-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(11, 7, 16, 0.44);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 89, 100, 0.24);
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    opacity: 0.85;
+  }
+  .coda-mark .eq-mini {
+    font-style: italic;
+    color: var(--red-soft);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .art-credit {
+    margin-top: 18px;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+    color: rgba(168, 156, 192, 0.56);
+    max-width: 440px;
+    text-shadow: 0 1px 10px rgba(8, 4, 14, 0.9);
+  }
+
+  a { color: var(--purple); }
+  ::selection { background: var(--red); color: #fff; }
+
+  @media (max-width: 600px) {
+    html, body { font-size: 18px; line-height: 1.74; }
+    .page { padding: 0 20px; }
+    .reading-spine {
+      margin: 0 -20px;
+      padding: 14px 20px 24px;
+      background: linear-gradient(
+        180deg,
+        rgba(11, 7, 16, 0) 0%,
+        rgba(11, 7, 16, calc(var(--spine-op) * 0.92)) 4%,
+        rgba(11, 7, 16, calc(var(--spine-op) * 0.92)) 94%,
+        rgba(11, 7, 16, 0) 100%
+      );
+    }
+    .opening { min-height: 82svh; padding: 72px 0 26px; }
+    .hero { padding: 22px 18px; }
+    .eq .gap { width: 0.9em; }
+    .turning-point { margin: 44px 0; padding: 28px 6px; }
+    .break-zone { margin: 42px -10px; padding: 22px 14px; }
+    .rail { right: 6px; top: 56px; bottom: 28px; }
+    .folio { right: 14px; padding: 5px 10px; font-size: 11px; }
+    .folio-label { font-size: 9.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plate-stack { filter: blur(1px) !important; transform: none !important; }
   }
 </style>
 </head>
 <body>
-<main class="page">
 
-  <h1>Arkham Asylum: A Serious House on Serious Earth</h1>
+  <!-- Fixed full-bleed translucent artwork & frosted glass stage -->
+  <div class="stage" aria-hidden="true">
+    <div class="plate-stack" id="plate-stack">
+      <img id="plate-wall" class="plate" src="assets/arkham-building.jpg" alt="" fetchpriority="high" decoding="async">
+      <img id="plate-joker" class="plate" src="assets/arkham-joker.jpg" alt="" decoding="async">
+      <img id="plate-all" class="plate" src="assets/arkham-all.jpg" alt="" decoding="async">
+    </div>
+    <div class="field-wash"></div>
+    <div class="glass-aperture"></div>
+    <canvas id="field-canvas"></canvas>
+    <div class="film-grain"></div>
+  </div>
+
+  <!-- Whisper-quiet mathematical state indicator -->
+  <div class="folio" id="folio" data-state="enter" aria-hidden="true">
+    <span class="folio-dot"></span>
+    <span class="folio-math" id="folio-math">A⁰(c)</span>
+    <span class="folio-label" id="folio-label">outside the glass</span>
+  </div>
+
+  <!-- Razor-thin right-edge convergence thread -->
+  <div class="rail" aria-hidden="true">
+    <div class="rail-node" id="rail-node"></div>
+    <div class="rail-fixed"></div>
+  </div>
+
+  <main class="page">
+    <header class="opening" id="beat-hero">
+      <h1>Arkham Asylum: A Serious House on Serious Earth</h1>
   <p class="byline">By Kabuki</p>
 
   <section class="hero">
@@ -135,10 +632,12 @@
     <p class="kill">Arkham doesn&rsquo;t remember people. It remembers how to replace them.</p>
     <p class="kill-sub">The carrier is optional.</p>
   </section>
+      <div class="scroll-cue">scroll to enter the field</div>
+    </header>
 
-  <hr class="div">
-
-  <div class="lead">
+    <article class="reading-spine">
+      <hr class="div">
+      <div class="lead" id="beat-enter">
     <p class="turn">Read it once as a story about people trapped inside a madhouse. Then turn the image around:</p>
     <p>What if the people are not what Arkham is preserving?</p>
     <p>What if it is preserving the roles?</p>
@@ -165,7 +664,7 @@
 
   <p>This isn&rsquo;t a metaphor borrowed from regeneration. The physics are different &mdash; but the organizational problem is the same: remove the carrier, and the system returns toward the same preferred form. Different carriers. Same recruited identity. Same target morphology, re-achieved.</p>
 
-  <p>And here&rsquo;s the darkest turn, the one most readers miss: the book gives Batman the whole <em>shape</em> of a transformation &mdash; he crosses in, faces the worst of himself, and walks back out &mdash; but it quietly withholds the transformation itself. <strong class="turning-point">He walks out of Arkham. He never walks out of Batman.</strong> The only person in the book who genuinely changes is Harvey Dent &mdash; and he does it with a coin.</p>
+  <p>And here&rsquo;s the darkest turn, the one most readers miss: the book gives Batman the whole <em>shape</em> of a transformation &mdash; he crosses in, faces the worst of himself, and walks back out &mdash; but it quietly withholds the transformation itself. <strong class="turning-point" id="beat-turn">He walks out of Arkham. He never walks out of Batman.</strong> The only person in the book who genuinely changes is Harvey Dent &mdash; and he does it with a coin.</p>
 
   <p><strong>The setting is the machine.</strong> The one force that limits and shapes everyone trapped in the story &mdash; the <em>constraint</em> &mdash; is <strong>Arkham itself: the House.</strong> It isn&rsquo;t a backdrop. It&rsquo;s the mansion Amadeus grew up in, and it behaves like a living creature; Amadeus writes that <em>&ldquo;the house is an organism hungry for madness.&rdquo;</em> Everything that happens, happens because of the House.</p>
 
@@ -179,7 +678,7 @@
 
   <p>Now put them back inside the same House. Control. Reinvention. Delegated choice. Inherited memory. Four different responses to one field.</p>
 
-  <p><strong>Same field, three regimes.</strong> Name them and the shape gets sharper. The Joker sits at <strong>FREE</strong> &mdash; no fixed structure for the House to lock into, which is exactly why nothing in the house can hold him. Harvey sits at <strong>THRESHOLD</strong> &mdash; perfectly balanced between states, unable to cross until an external coin breaks the tie. Batman sits at <strong>BOUND</strong> &mdash; locked into one configuration so completely that persistence gets mistaken for identity. Named this way, the regime <em>describes</em> the behavior before the psychology explains the motive. Amadeus isn&rsquo;t a fourth regime. He&rsquo;s the seed condition the field keeps re-expressing.</p>
+  <p id="beat-regimes"><strong>Same field, three regimes.</strong> Name them and the shape gets sharper. The Joker sits at <strong>FREE</strong> &mdash; no fixed structure for the House to lock into, which is exactly why nothing in the house can hold him. Harvey sits at <strong>THRESHOLD</strong> &mdash; perfectly balanced between states, unable to cross until an external coin breaks the tie. Batman sits at <strong>BOUND</strong> &mdash; locked into one configuration so completely that persistence gets mistaken for identity. Named this way, the regime <em>describes</em> the behavior before the psychology explains the motive. Amadeus isn&rsquo;t a fourth regime. He&rsquo;s the seed condition the field keeps re-expressing.</p>
 
   <p>The question stops being <em>which one is sane?</em> and becomes: <em>what does the House need each of them to keep doing?</em></p>
 
@@ -198,30 +697,335 @@
 
   <p>Notice what changed. At the beginning, Arkham looked like a building containing people. Now the people look like different carriers preserving Arkham.</p>
 
+  <section class="break-zone" id="beat-harvey">
   <p class="pause"><strong>The coin &mdash; and the one trick worth learning from it.</strong> Harvey Dent&rsquo;s coin isn&rsquo;t just a quirk. It&rsquo;s a machine he handed his conscience to, because a coin-flip <em>feels</em> like fate &mdash; like the universe deciding, so he doesn&rsquo;t have to. (He even says it: the moon is &ldquo;a big silver dollar flipped by God.&rdquo;) That&rsquo;s the trick, and your own mind plays it too: make a choice look &ldquo;objective&rdquo; so you don&rsquo;t have to own it. Harvey&rsquo;s lie at the end is the cure. The coin comes up &ldquo;kill&rdquo; &mdash; and he says <em>&ldquo;he goes free,&rdquo;</em> and lets Batman live. He consults the sign, then overrules it. The lesson isn&rsquo;t <em>ignore the evidence</em> &mdash; it&rsquo;s <em>the sign is information, never the master; the final choice stays human.</em> It&rsquo;s the one time someone takes their choice back &mdash; and it&rsquo;s everything Batman doesn&rsquo;t do.</p>
 
   <p><strong>And it isn&rsquo;t only Harvey &mdash; this is the sharpest thing in the book.</strong> The ending is a small stack of <em>unauthorized rescues</em>, and every one takes the same shape. <strong>Dr. Ruth Adams</strong> &mdash; the psychotherapist who ran Harvey&rsquo;s &ldquo;cure&rdquo; &mdash; kills the mad administrator <strong>Cavendish</strong> to save Batman, and instantly recoils: <em>&ldquo;I didn&rsquo;t mean to. I really didn&rsquo;t.&rdquo;</em> Batman then hands Harvey back his coin &mdash; his own choice. Harvey lies to save Batman. Nobody is <em>ordered</em> to do any of it; nobody is thanked for it. That&rsquo;s the only exit the book allows out of the machine: someone quietly breaks a rule they were supposed to follow, on their own, and no one claps. Freedom here isn&rsquo;t a grand act &mdash; it&rsquo;s a small, unwitnessed refusal.</p>
 
   <p><strong>And one more reading of Harvey.</strong> There&rsquo;s an old figure that recurs across sacred stories: the one free enough to do the true thing that everyone else is too afraid to do &mdash; and who gets branded a traitor for it. The careful, respectable people won&rsquo;t act, because they need to be right <em>and</em> to look right. This one has already lost his good name, so he&rsquo;s free of that &mdash; free to do the true thing, <strong>alone, unthanked, and mistaken for a traitor.</strong> That&rsquo;s Harvey. He&rsquo;s the disfigured outcast, already written off as a monster, and <em>that is exactly what frees him</em> &mdash; he has no reputation left to protect, so he can break the rule and save a life against the verdict. The system that stamped him a failure is the one thing he&rsquo;s free enough to slip. It&rsquo;s the book&rsquo;s deepest reversal: in a world running on fear and pure function, the only person free enough to act on truth is the one who&rsquo;s already been thrown away &mdash; so the savior and the traitor turn out to be the same man.</p>
+</section>
 
-  <p class="pause"><strong>The part worth saying out loud:</strong> the book does to <em>you</em> exactly what it describes. The entire time you&rsquo;re reading, you&rsquo;re asking &mdash; who&rsquo;s actually sane here? Is Batman any different from the inmates? Who&rsquo;s really in control? That questioning isn&rsquo;t you analyzing the story. It <em>is</em> the story. It quietly walks you down the same descent it puts Amadeus through, and you don&rsquo;t notice you&rsquo;ve taken it.</p>
+  <p class="pause" id="beat-descent"><strong>The part worth saying out loud:</strong> the book does to <em>you</em> exactly what it describes. The entire time you&rsquo;re reading, you&rsquo;re asking &mdash; who&rsquo;s actually sane here? Is Batman any different from the inmates? Who&rsquo;s really in control? That questioning isn&rsquo;t you analyzing the story. It <em>is</em> the story. It quietly walks you down the same descent it puts Amadeus through, and you don&rsquo;t notice you&rsquo;ve taken it.</p>
 
   <p><strong>Why they wear monster faces.</strong> The word <em>monster</em> comes from the Latin <em>monstrum</em> &mdash; a portent, an <em>omen</em>, a <strong>warning</strong> &mdash; from <em>mon&#275;re</em>, &ldquo;to warn&rdquo; (the same root as <em>admonish</em> and <em>premonition</em>). A monster was originally a sign held up to caution you. Read Arkham&rsquo;s inmates that way and they stop being a rogues&rsquo; gallery and become a set of warnings &mdash; each one a picture of what happens when the self at the wheel goes out and only the function keeps running: Batman, a mission with no man left in it; the Joker, reaction with no self; Two-Face, a decision with no decider. That&rsquo;s the shadow the book circles &mdash; the part of you that, left un-faced, stops being <em>yours</em> and starts running <em>you.</em> It&rsquo;s the dark end of the whole machine: a fully-recruited identity, the person gone, the role still walking around. The faces are frightening on purpose. They aren&rsquo;t there to scare you <em>of</em> them &mdash; they&rsquo;re there to scare you <em>off becoming</em> them.</p>
 
-  <p class="pause"><strong>And here&rsquo;s the part the book hasn&rsquo;t let you leave yet.</strong> You saw the monster faces. You read the warning. You kept going anyway. That isn&rsquo;t a flaw in you &mdash; it&rsquo;s the proof. It already told you it does to you what it did to Amadeus, and you nodded, and turned the page. That&rsquo;s the descent. You were never watching from outside the glass. There isn&rsquo;t an outside to watch from.</p>
+  <p class="pause" id="beat-glass"><strong>And here&rsquo;s the part the book hasn&rsquo;t let you leave yet.</strong> You saw the monster faces. You read the warning. You kept going anyway. That isn&rsquo;t a flaw in you &mdash; it&rsquo;s the proof. It already told you it does to you what it did to Amadeus, and you nodded, and turned the page. That&rsquo;s the descent. You were never watching from outside the glass. There isn&rsquo;t an outside to watch from.</p>
 
   <p>Sit with it one more beat: you are also a carrier. Maybe not of this wound. But of whatever your own house started handing you before you had a name for it &mdash; before you had the vocabulary to notice the recruitment happening. The book doesn&rsquo;t let Amadeus close it clean. It doesn&rsquo;t let Batman close it clean. It isn&rsquo;t going to let you, either.</p>
 
   <p><strong>Why it can&rsquo;t be summed up:</strong> every time you say &ldquo;it&rsquo;s about X,&rdquo; you&rsquo;ve made it smaller. The book is built to slip out from under any single explanation. So the most honest version is the shortest one that points at it without pretending to contain it:</p>
 
-  <blockquote class="pull">A house. A wound it can&rsquo;t heal. A madness it hands down like a name. No way out &mdash; only the next person to carry it.</blockquote>
+  <blockquote class="pull" id="beat-fixed">A house. A wound it can&rsquo;t heal. A madness it hands down like a name. No way out &mdash; only the next person to carry it.</blockquote>
 
   <p class="closer">And underneath the house, the wound, and the masks, it&rsquo;s one law: <strong>a system recruits identities, and the identities outlive the people who wore them.</strong> Arkham is just that law wearing a Batman comic.</p>
 
   <div class="signoff">
     <span class="sig">&mdash; Kabuki</span>
   </div>
+    </article>
 
-</main>
+    <div class="coda-window" id="beat-coda">
+      <div class="coda-mark">
+        <span class="eq-mini">A(T<sub>i</sub>) = T<sub>i</sub></span>
+        <span>&middot;</span>
+        <span>fixed point</span>
+      </div>
+      <p class="art-credit">Visual backdrop adapted from Dave McKean&rsquo;s 15th Anniversary cover art for <em>Arkham Asylum: A Serious House on Serious Earth</em> (DC Comics).</p>
+    </div>
+  </main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const folio = document.getElementById('folio');
+  const folioMath = document.getElementById('folio-math');
+  const folioLabel = document.getElementById('folio-label');
+  const railNode = document.getElementById('rail-node');
+  const canvas = document.getElementById('field-canvas');
+  const ctx = canvas.getContext('2d');
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const beats = {
+    hero: document.getElementById('beat-hero'),
+    enter: document.getElementById('beat-enter'),
+    turn: document.getElementById('beat-turn'),
+    regimes: document.getElementById('beat-regimes'),
+    harvey: document.getElementById('beat-harvey'),
+    descent: document.getElementById('beat-descent'),
+    glass: document.getElementById('beat-glass'),
+    fixed: document.getElementById('beat-fixed'),
+    coda: document.getElementById('beat-coda')
+  };
+
+  let beatPos = {
+    enter: 0.14,
+    turn: 0.36,
+    regimes: 0.48,
+    harveyStart: 0.62,
+    harveyEnd: 0.74,
+    descent: 0.75,
+    glass: 0.82,
+    fixed: 0.90
+  };
+
+  function measureBeats() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const posOf = (el, offsetRatio = 0.45) => {
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      const topDoc = rect.top + window.scrollY;
+      return Math.max(0, Math.min(1, (topDoc - window.innerHeight * offsetRatio) / maxScroll));
+    };
+    const botOf = (el, offsetRatio = 0.45) => {
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      const botDoc = rect.bottom + window.scrollY;
+      return Math.max(0, Math.min(1, (botDoc - window.innerHeight * offsetRatio) / maxScroll));
+    };
+
+    const e = posOf(beats.enter, 0.55);
+    const t = posOf(beats.turn, 0.50);
+    const r = posOf(beats.regimes, 0.50);
+    const hs = posOf(beats.harvey, 0.55);
+    const he = botOf(beats.harvey, 0.45);
+    const d = posOf(beats.descent, 0.52);
+    const g = posOf(beats.glass, 0.52);
+    const f = posOf(beats.fixed, 0.55);
+
+    if (e !== null) beatPos.enter = e;
+    if (t !== null) beatPos.turn = t;
+    if (r !== null) beatPos.regimes = r;
+    if (hs !== null) beatPos.harveyStart = hs;
+    if (he !== null) beatPos.harveyEnd = Math.max(beatPos.harveyStart + 0.05, he);
+    if (d !== null) beatPos.descent = d;
+    if (g !== null) beatPos.glass = g;
+    if (f !== null) beatPos.fixed = f;
+  }
+
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(W * dpr));
+    canvas.height = Math.max(1, Math.floor(H * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    measureBeats();
+  }
+
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('load', resize);
+  resize();
+
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (edge0, edge1, x) => {
+    const t = clamp((x - edge0) / Math.max(0.0001, edge1 - edge0));
+    return t * t * (3 - 2 * t);
+  };
+  const bell = (center, width, x) => {
+    const d = (x - center) / Math.max(0.0001, width);
+    return Math.exp(-d * d * 2.2);
+  };
+
+  let targetP = 0;
+  let p = 0;
+  let time = 0;
+  let lastFolioKey = '';
+
+  function onScroll() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    targetP = clamp(window.scrollY / maxScroll);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Subtle drifting mist wisps along the bottom doorway
+  const wisps = Array.from({ length: 7 }, (_, i) => ({
+    x: (i / 7) + Math.random() * 0.14,
+    y: 0.78 + (i % 3) * 0.06,
+    r: 0.22 + (i % 4) * 0.07,
+    speed: (i % 2 === 0 ? 1 : -1) * (0.00018 + i * 0.00004),
+    phase: i * 1.3
+  }));
+
+  function updateFolio(curr) {
+    let key, mathHtml, label, state;
+    if (curr < beatPos.enter * 0.85) {
+      key = '0'; mathHtml = 'A<sup>0</sup>(c)'; label = 'outside the glass'; state = 'enter';
+    } else if (curr < beatPos.turn) {
+      key = '1'; mathHtml = 'A<sup>1</sup>(c)'; label = 'entering the basin'; state = 'enter';
+    } else if (curr < beatPos.regimes) {
+      key = '2'; mathHtml = 'A<sup>2</sup>(c)'; label = 'the threshold'; state = 'enter';
+    } else if (curr < beatPos.harveyStart) {
+      key = '3'; mathHtml = 'A<sup>n</sup>(c) &rarr; T<sub>i</sub>'; label = 'three regimes'; state = 'enter';
+    } else if (curr < beatPos.harveyEnd) {
+      key = 'break'; mathHtml = 'c &ne; T<sub>i</sub>'; label = 'unauthorized break'; state = 'break';
+    } else if (curr < beatPos.glass) {
+      key = '4'; mathHtml = 'A<sup>n</sup>(c) &rarr; T<sub>i</sub>'; label = 'the descent'; state = 'enter';
+    } else if (curr < beatPos.fixed) {
+      key = '5'; mathHtml = 'A<sup>n</sup>(c) &rarr; T<sub>i</sub>'; label = 'inside the glass'; state = 'enter';
+    } else {
+      key = 'locked'; mathHtml = 'A(T<sub>i</sub>) = T<sub>i</sub>'; label = 'fixed point'; state = 'locked';
+    }
+
+    if (key !== lastFolioKey) {
+      lastFolioKey = key;
+      folioMath.innerHTML = mathHtml;
+      folioLabel.textContent = label;
+      folio.setAttribute('data-state', state);
+      if (state === 'break') {
+        railNode.style.background = '#9c6cff';
+        railNode.style.boxShadow = '0 0 10px rgba(156,108,255,0.8)';
+      } else {
+        railNode.style.background = '#ff7880';
+        railNode.style.boxShadow = '0 0 10px rgba(255,89,100,0.75)';
+      }
+    }
+  }
+
+  function drawGlassField(curr, harveyRelease, lockAmount) {
+    ctx.clearRect(0, 0, W, H);
+    const tm = reducedMotion ? 0 : time;
+    const motionDamp = 1 - lockAmount * 0.92; // Fixed point A(T_i) = T_i locks stillness
+
+    // 1. Whisper-soft mist along the doorway steps
+    for (const w of wisps) {
+      if (!reducedMotion) {
+        w.x += w.speed * (0.25 + 0.75 * motionDamp);
+        if (w.x > 1.25) w.x = -0.25;
+        if (w.x < -0.25) w.x = 1.25;
+      }
+      const wx = w.x * W;
+      const wy = (w.y + Math.sin(tm * 0.35 + w.phase) * 0.012 * motionDamp) * H;
+      const wr = w.r * Math.max(W, H * 0.65);
+      const mistAlpha = (0.025 + smooth(beatPos.descent, 1.0, curr) * 0.032) * (1 - harveyRelease * 0.35);
+      const g = ctx.createRadialGradient(wx, wy, 2, wx, wy, wr);
+      g.addColorStop(0, `rgba(216, 208, 232, ${mistAlpha.toFixed(4)})`);
+      g.addColorStop(1, 'rgba(11, 7, 16, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(wx, wy, wr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Ultra-faint architectural attractor refraction rings etched on glass
+    //    Contracts with n, opens softly during Harvey's break, locks onto the doorway at A(T_i)=T_i
+    const cx = W * 0.5;
+    const targetY = lerp(H * 0.38, H * 0.72, smooth(beatPos.descent - 0.04, beatPos.fixed + 0.04, curr));
+    const baseR = Math.min(W, H) * lerp(0.54, 0.24, smooth(0.08, beatPos.fixed, curr));
+    const expandedR = baseR * (1 + harveyRelease * 0.36);
+    const ringCount = 3;
+
+    for (let i = 0; i < ringCount; i++) {
+      const k = (i + 1) / ringCount;
+      const breathe = Math.sin(tm * 0.45 + i * 1.1) * 4 * motionDamp;
+      const r = expandedR * (0.58 + k * 0.56) + breathe;
+      const alpha = (0.035 + lockAmount * 0.045) * (1 - i * 0.22);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, targetY, Math.max(24, r), 0, Math.PI * 2);
+      if (harveyRelease > 0.25) {
+        ctx.strokeStyle = `rgba(156, 108, 255, ${(alpha * 1.25).toFixed(4)})`;
+      } else if (lockAmount > 0.45) {
+        ctx.strokeStyle = `rgba(255, 89, 100, ${(alpha * 1.15).toFixed(4)})`;
+      } else {
+        ctx.strokeStyle = `rgba(233, 227, 216, ${alpha.toFixed(4)})`;
+      }
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function frame() {
+    time += 0.016;
+    p += (targetP - p) * (reducedMotion ? 1 : 0.085);
+
+    // 1. Key psychological windows along scroll exposure n
+    const heroOpen = 1 - smooth(0.0, beatPos.enter, p);
+    const turnBloom = bell(beatPos.turn, 0.065, p);
+    const harveyRelease =
+      smooth(beatPos.harveyStart - 0.03, beatPos.harveyStart + 0.025, p) *
+      (1 - smooth(beatPos.harveyEnd - 0.02, beatPos.harveyEnd + 0.035, p));
+    const descentPull = smooth(beatPos.descent - 0.03, beatPos.glass + 0.04, p);
+    const lockAmount = smooth(beatPos.fixed - 0.03, 0.99, p);
+
+    // 2. Three pixel-locked real Dave McKean stages driven by A^n(c) -> T_i
+    //    Stage 1 (wall): strictly the transparent building (no Joker, no Batman) through the opening
+    //    Stage 2 (joker): adds the Joker face transparently mid-essay (softens during Harvey's break)
+    //    Stage 3 (all): adds Batman in the doorway at the end so building + Joker + Batman stand together through the glass
+    const jokerRise = smooth(beatPos.turn - 0.07, beatPos.regimes + 0.02, p);
+    const faceOp = clamp(jokerRise * (1 - harveyRelease * 0.78), 0, 1);
+    const figOp = clamp(smooth(beatPos.glass - 0.05, beatPos.fixed + 0.02, p), 0, 1);
+    const wallOp = clamp(0.86 + heroOpen * 0.10 - harveyRelease * 0.05, 0.76, 0.96);
+
+    // 3. Continuous frosted-glass softness throughout the entire piece, including the ending
+    const baseBlur = lerp(2.6, 1.1, smooth(0.02, beatPos.fixed, p));
+    const blurPx = Math.max(0.95, baseBlur + harveyRelease * 1.5 - turnBloom * 0.45);
+
+    // 4. Subtle basin pull (gentle zoom that locks completely still at A(T_i) = T_i)
+    const scale = lerp(1.01, 1.055, smooth(0.0, beatPos.fixed, p)) - harveyRelease * 0.018;
+    const driftY = lerp(6, -8, smooth(0.0, beatPos.fixed, p));
+
+    // 5. Balanced translucent glass aperture illuminating building, Joker above, and Batman below together
+    const apY = lerp(42, 49, smooth(beatPos.descent - 0.06, beatPos.fixed + 0.04, p));
+    const apRadius = clamp(
+      lerp(66, 56, smooth(0.05, beatPos.harveyStart, p))
+      + harveyRelease * 18
+      + turnBloom * 8
+      + lockAmount * 22,
+      52,
+      86
+    );
+
+    // Keep transparent smoked-glass veil consistent all the way through the end (never opaque, never harsh)
+    const apInner = clamp(
+      0.34 - heroOpen * 0.12 - turnBloom * 0.08 - lockAmount * 0.14 + harveyRelease * 0.04,
+      0.20,
+      0.38
+    );
+    const apMid = clamp(0.68 - heroOpen * 0.10 - lockAmount * 0.16 - turnBloom * 0.06, 0.50, 0.70);
+    const apOuter = clamp(0.92 - lockAmount * 0.10, 0.80, 0.94);
+
+    // Feathered reading spine stays translucent while keeping prose crisp
+    const spineOp = clamp(0.50 - lockAmount * 0.28 - turnBloom * 0.10, 0.20, 0.52);
+
+    // Field color balance: crimson deepens with attractor pull, switches to cool lunar violet during Harvey's break
+    const crimsonWash = clamp(
+      (0.05 + smooth(beatPos.turn - 0.1, beatPos.regimes, p) * 0.10 + lockAmount * 0.04) * (1 - harveyRelease),
+      0,
+      0.18
+    );
+    const violetWash = clamp(0.14 + harveyRelease * 0.16 + heroOpen * 0.06, 0.10, 0.32);
+
+    root.style.setProperty('--plate-blur', `${blurPx.toFixed(2)}px`);
+    root.style.setProperty('--plate-scale', scale.toFixed(4));
+    root.style.setProperty('--plate-y', `${driftY.toFixed(1)}px`);
+    root.style.setProperty('--wall-op', wallOp.toFixed(3));
+    root.style.setProperty('--face-op', faceOp.toFixed(3));
+    root.style.setProperty('--fig-op', figOp.toFixed(3));
+    root.style.setProperty('--ap-y', `${apY.toFixed(1)}%`);
+    root.style.setProperty('--ap-radius', `${apRadius.toFixed(1)}%`);
+    root.style.setProperty('--ap-inner', apInner.toFixed(3));
+    root.style.setProperty('--ap-mid', apMid.toFixed(3));
+    root.style.setProperty('--ap-outer', apOuter.toFixed(3));
+    root.style.setProperty('--spine-op', spineOp.toFixed(3));
+    root.style.setProperty('--crimson-wash', crimsonWash.toFixed(3));
+    root.style.setProperty('--violet-wash', violetWash.toFixed(3));
+
+    railNode.style.top = `${(p * 100).toFixed(2)}%`;
+
+    updateFolio(p);
+    drawGlassField(p, harveyRelease, lockAmount);
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
